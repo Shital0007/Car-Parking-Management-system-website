@@ -1,0 +1,192 @@
+<?php
+session_start();
+include('include/dbconnection.php');
+
+$email = $_SESSION['email'];
+$sql =" SELECT u.name, u.phone_no, r.slot_no, r.vehicle_no, r.vehicle_model, r.in_time, r.out_time, r.parking_charges, r.status 
+FROM user u 
+INNER JOIN reservation r ON u.email = r.email 
+WHERE u.email = ? and r.status='active'or'booked' " ;
+
+$stmt = $conn->prepare($sql);
+$stmt->bind_param('s', $email);
+$stmt->execute();
+$result = $stmt->get_result();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservation</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .profile-container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .profile-header h2 {
+      font-size: 28px;
+      color: #2c3e50;
+      margin: 10px;
+      
+    }
+
+    .profile-header p {
+      font-size: 14px;
+      color: #7f8c8d;
+    }
+
+    .card {
+      background: #fff;
+      width: 80%;
+      margin-left: 10%;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      padding: 20px;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card h3 {
+      margin: 0 0 20px 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #4CAF50;
+      color: #2c3e50;
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      row-gap: 15px;
+      column-gap: 20px;
+    }
+
+    .info label {
+      font-weight: bold;
+      color: #34495e;
+      font-size: 20px;
+      margin-left: 30px
+    }
+
+    .info p {
+      margin: 0;
+      font-size: 20px;
+      color: #555;
+    }
+
+    table {
+      width: 70%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 20px;
+    }
+
+    table th {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .buttons {
+      text-align: center;
+     
+    }
+    .buttons {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 13px 20px;
+      margin: 10px 42%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 17px;0
+      transition: background 0.3s;
+    }
+
+    .buttons:hover {
+      background: #388e3c;
+    }
+
+    @media (max-width: 700px) {
+      .info {
+        grid-template-columns: 1fr;
+      }
+    }
+    .info h2{
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <?php include_once('include/header.php'); ?>
+
+  <div class="profile-header">
+    <h2>My Reservation</h2>
+  </div>
+
+  <div class="card">
+    <h3>Current Reservation</h3>
+    <div class="info">
+      <?php
+      if ($result) {
+          if ($result->num_rows > 0) {
+              if ($row = $result->fetch_assoc()) {
+      ?>
+                <label>Owner Name:</label><p><?php echo htmlspecialchars($row['name']); ?></p>
+                <label>Owner Contact Number:</label><p><?php echo htmlspecialchars($row['phone_no']); ?></p>
+                <label>Slot Number:</label><p><?php echo htmlspecialchars($row['slot_no']); ?></p>
+                <label>Car's Plate Number:</label><p><?php echo htmlspecialchars($row['vehicle_no']); ?></p>
+                <label>Car's Model:</label><p><?php echo htmlspecialchars($row['vehicle_model']); ?></p>
+                <label>Entry Time:</label><p><?php echo htmlspecialchars($row['in_time']); ?></p>
+                <label>Exit Time:</label><p><?php echo htmlspecialchars($row['out_time']); ?></p>
+                <label>Parking Charge:</label><p><?php echo htmlspecialchars($row['parking_charges']); ?></p>
+                <label>Status:</label><p><?php echo htmlspecialchars($row['status']); ?></p>
+            
+
+         
+      <?php
+              }
+          } else {
+            
+              echo "<h2>No Data Found</h2>";
+          }
+      } else {
+          echo "<h3>Query Error: " . htmlspecialchars($conn->error) . "</h3>";
+      }
+     
+
+      $conn->close();
+
+      ?>
+    </div>
+   </div>
+  
+  
+  <form method="POST" action="cancel-reserve.php">
+    <input type="hidden" name="slot_no" value="<?= $row['slot_no']; ?>" />
+    <button type="submit" class="buttons" name="cancel">Cancel Reservation</button>
+</form>
+
+   
+  
+
+  <?php include_once('include/footer.php'); ?>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# data base 
+
+CREATE DATABASE `scp` /*!40100 DEFAULT CHARACTER SET utf8mb4 */
+
+# Admin table
+
+CREATE TABLE `admin` (
+ `user_id` int(11) NOT NULL AUTO_INCREMENT,
+ `name` varchar(255) NOT NULL,
+ `email` varchar(255) NOT NULL,
+ `phone_no` varchar(20) NOT NULL,
+ `password` varchar(255) NOT NULL,
+ `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+ PRIMARY KEY (`user_id`),
+ UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4
+
+
+# reservation table
+
+CREATE TABLE `reservation` (
+ `reservation_id` int(11) NOT NULL AUTO_INCREMENT,
+ `slot_no` int(11) NOT NULL,
+ `email` varchar(100) NOT NULL,
+ `vehicle_no` varchar(50) NOT NULL,
+ `vehicle_model` varchar(100) NOT NULL,
+ `in_time` datetime NOT NULL,
+ `out_time` datetime NOT NULL,
+ `parking_charges` decimal(10,2) NOT NULL,
+ `status` enum('booked','cancelled','completed','active') NOT NULL DEFAULT 'booked',
+ PRIMARY KEY (`reservation_id`),
+ KEY `slot_no` (`slot_no`),
+ CONSTRAINT `reservation_ibfk_1` FOREIGN KEY (`slot_no`) REFERENCES `slot` (`slot_no`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4
+
+
+# slot table
+
+CREATE TABLE `slot` (
+ `slot_no` int(1) NOT NULL,
+ `type` enum('car','bike') NOT NULL,
+ `status` enum('available','booked') NOT NULL DEFAULT 'available',
+ PRIMARY KEY (`slot_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+
+
+# user table
+
+CREATE TABLE `user` (
+ `user_id` int(11) NOT NULL AUTO_INCREMENT,
+ `name` varchar(255) NOT NULL,
+ `email` varchar(255) NOT NULL,
+ `phone_no` varchar(20) NOT NULL,
+ `password` varchar(255) NOT NULL,
+ `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+ PRIMARY KEY (`user_id`),
+ UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4
